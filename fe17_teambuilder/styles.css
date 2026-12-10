@@ -949,8 +949,13 @@ dialog.modal::backdrop { background: rgba(4, 6, 10, .72); backdrop-filter: blur(
 .roster-table td.skill-col .skill-name { font-weight: 600; }
 .roster-table td.skill-col .skill-desc { color: var(--muted); }
 .roster-table .mark-col { white-space: nowrap; width: 1%; padding-top: 11px; }
-.roster-table tr.marked-e td { background: rgba(74, 222, 128, .06); }
-.roster-table tr.marked-p td { background: rgba(245, 196, 81, .06); }
+/* Tint the whole row, not each cell: cells are transparent, so the row's
+   background shows through as one continuous band (also on phones, where the
+   row is a block and cell bands would leave untinted gaps between them). */
+.roster-table tr.marked-e { background: rgba(74, 222, 128, .07); }
+.roster-table tr.marked-p { background: rgba(245, 196, 81, .07); }
+.roster-table tr.marked-e td:first-child { box-shadow: inset 2px 0 0 var(--e); }
+.roster-table tr.marked-p td:first-child { box-shadow: inset 2px 0 0 var(--p); }
 .roster-table tr.unavailable td { color: var(--muted-2); }
 .roster-table tr.unavailable .roster-name { color: var(--muted); }
 .mark-box { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; cursor: pointer; }
@@ -1106,6 +1111,20 @@ dialog.modal::backdrop { background: rgba(4, 6, 10, .72); backdrop-filter: blur(
         color: var(--muted-2);
         margin-left: 1px;
     }
+
+    /* A marked character is one card: bleed into the body padding, tint the
+       block (not the bands between cells), and stripe it like a member card. */
+    .roster-table tr.marked-e,
+    .roster-table tr.marked-p {
+        margin: 4px -10px;
+        padding: 10px 10px 12px;
+        border-radius: 10px;
+        border-bottom: 0;
+    }
+    .roster-table tr.marked-e { box-shadow: inset 3px 0 0 var(--e); }
+    .roster-table tr.marked-p { box-shadow: inset 3px 0 0 var(--p); }
+    .roster-table tr.marked-e td:first-child,
+    .roster-table tr.marked-p td:first-child { box-shadow: none; }
 
     /* --- Class for: name + button, weapons, Lv5 skill, growth chips ------ */
     .cls-table tr:not(.growth-sub) {
