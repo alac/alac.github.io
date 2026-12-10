@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FE Engage Team Composition</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">◆</span>
+                <span class="brand-text">Engage Roster</span>
+            </div>
+            <div class="picker-controls">
+                <label class="field" id="chapter-field">
+                    <span>Story progress</span>
+                    <select id="chapter"></select>
+                </label>
+                <label class="field check" id="para1-field">
+                    <input type="checkbox" id="para1"> <span>Paralogue 1</span>
+                </label>
+                <label class="field check" id="para2-field">
+                    <input type="checkbox" id="para2"> <span>Paralogue 2</span>
+                </label>
+                <label class="field check">
+                    <input type="checkbox" id="showAll"> <span>Show All</span>
+                </label>
+                <label class="field check">
+                    <input type="checkbox" id="dlc"> <span>Enable DLC</span>
+                </label>
+                <label class="field">
+                    <span>Sort by</span>
+                    <select id="sort">
+                        <option value="alpha">Alphabetical</option>
+                        <option value="essential">Most essential</option>
+                        <option value="inParty">Most in-party</option>
+                    </select>
+                </label>
+            </div>
+            <div class="actions">
+                <button type="button" id="add-characters" class="primary" title="Pick characters from a list">Add Characters</button>
+                <button type="button" id="mode" title="Plan the roster by support coverage"><span class="label-wide">Add Characters By Support</span><span class="label-narrow">Add By Support</span></button>
+                <button type="button" id="reset" class="reset">Reset</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="layout">
+        <!-- Composition mode (default): one section per team member -->
+        <section class="composition-panel" id="composition-panel" aria-label="Team composition" aria-live="polite"></section>
+
+        <!-- Picker mode: the two-panel support view -->
+        <div class="picker-layout" id="picker-layout" hidden>
+            <section class="roster-panel" id="roster-panel" aria-label="Roster">
+                <div class="legend">
+                    <span class="chip e">E</span> Essential
+                    <span class="chip p">P</span> Provisional
+                    <span class="legend-counter">[essential / in-roster]</span>
+                </div>
+                <ul id="roster-list" class="roster-list"></ul>
+            </section>
+            <section class="details-panel" aria-label="Character details" aria-live="polite">
+                <div id="details"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Class / Emblem / skill picker dialog -->
+    <dialog id="picker-dialog" class="modal picker-modal" aria-labelledby="picker-dialog-title">
+        <div class="modal-head">
+            <h2 id="picker-dialog-title">Choose</h2>
+            <button type="button" class="modal-close" id="picker-dialog-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" id="picker-dialog-body"></div>
+    </dialog>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
