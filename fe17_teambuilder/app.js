@@ -34,6 +34,8 @@
     const CLASS_BY_NAME = new Map(CLASSES.map(c => [c.name, c]));
     const EMBLEMS = DATA.emblems || [];
     const EMBLEM_BY_NAME = new Map(EMBLEMS.map(e => [e.name, e]));
+    // Expansion Pass (Wave 1-4) rings and bracelets; flagged by build-data.mjs.
+    const DLC_EMBLEMS = new Set(EMBLEMS.filter(e => e.dlc).map(e => e.name));
     const INHERIT_MAX = 2;
 
     // All inheritable skills across Emblems: name -> { emblem, sp, desc, type }
@@ -42,7 +44,7 @@
         for (const skill of emblem.skills) {
             if (/Inherit/i.test(skill.type) && skill.sp != null) {
                 if (!INHERITABLE.has(skill.name)) {
-                    INHERITABLE.set(skill.name, { emblem: emblem.name, bond: skill.bond, sp: skill.sp, desc: skill.desc, type: skill.type, kind: skill.kind || 'other' });
+                    INHERITABLE.set(skill.name, { emblem: emblem.name, dlc: Boolean(emblem.dlc), bond: skill.bond, sp: skill.sp, desc: skill.desc, type: skill.type, kind: skill.kind || 'other' });
                 }
             }
         }
@@ -68,7 +70,8 @@
         paralogue1: false,
         paralogue2: false,
         showAll: false,
-        dlcEnabled: false,
+        dlcEnabled: true,
+        dlcEmblemsEnabled: true,
         sort: 'inParty',
         marks: {},            // name -> 'essential' | 'provisional'
         selected: null,
@@ -109,9 +112,16 @@
 
     function availabilityText(c) {
         if (isAvailable(c)) return '';
-        if (c.dlc) return 'DLC';
+        if (c.dlc) return 'DLC (off)';
         return `Not yet — ${chapterLabel(c.chapter)}`;
     }
+
+    /** Emblems from the Expansion Pass only count when that switch is on. */
+    function emblemEnabled(name) {
+        return !DLC_EMBLEMS.has(name) || state.dlcEmblemsEnabled;
+    }
+
+    const dlcTagHtml = () => '<span class="dlc-tag" title="Expansion Pass (DLC)">DLC</span>';
 
     function neighbors(name, universe) {
         return (SUPPORTS[name] || []).filter(n => universe.has(n));
@@ -124,8 +134,13 @@
         para2: document.getElementById('para2'),
         showAll: document.getElementById('showAll'),
         dlc: document.getElementById('dlc'),
+        dlcEmblems: document.getElementById('dlc-emblem'),
         sort: document.getElementById('sort'),
         reset: document.getElementById('reset'),
+        settings: document.getElementById('settings'),
+        settingsDialog: document.getElementById('settings-dialog'),
+        settingsClose: document.getElementById('settings-close'),
+        settingsDone: document.getElementById('settings-done'),
         mode: document.getElementById('mode'),
         addCharacters: document.getElementById('add-characters'),
         pickerControls: document.querySelector('.picker-controls'),
@@ -297,7 +312,10 @@
         next.paralogue1 = !!saved.paralogue1;
         next.paralogue2 = !!saved.paralogue2;
         next.showAll = !!saved.showAll;
-        next.dlcEnabled = !!saved.dlcEnabled;
+        // Availability defaults to everything on; only an explicit `false`
+        // turns a DLC switch off.
+        next.dlcEnabled = saved.dlcEnabled !== false;
+        next.dlcEmblemsEnabled = saved.dlcEmblemsEnabled !== false;
         if (SORTS.includes(saved.sort)) next.sort = saved.sort;
 
         if (saved.marks && typeof saved.marks === 'object') {
@@ -401,6 +419,7 @@
                 ${chip}
                 <span class="counter" title="${ess} Essential supports · ${party} in roster">[${ess} / ${party}]</span>
                 <button type="button" class="name-btn" data-action="select" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>
+                ${c.dlc ? dlcTagHtml() : ''}
                 ${badge}
             </div>
             <div class="checks">
@@ -594,7 +613,7 @@
                             : escapeHtml(personal)}</td></tr>
                         <tr><th scope="row">Inherited Skills</th><td><div class="class-cell">${inheritDesc || '<div class="tbd">none</div>'}<button type="button" class="link-btn" data-assign="skills" data-name="${escapeHtml(name)}">${skillsBtnLabel}</button></div></td></tr>
                         <tr><th scope="row">Assigned Emblem</th><td>${emblem
-                            ? `<div class="emblem-row"><button type="button" class="link-btn" data-assign="emblem" data-name="${escapeHtml(name)}">${escapeHtml(emblem.name)}</button><span class="emblem-types">${(emblem.weapons || []).map(w => `<span class="wtag">${escapeHtml(w)}</span>`).join('')}</span></div>`
+                            ? `<div class="emblem-row"><button type="button" class="link-btn" data-assign="emblem" data-name="${escapeHtml(name)}">${escapeHtml(emblem.name)}</button>${emblem.dlc ? dlcTagHtml() : ''}<span class="emblem-types">${(emblem.weapons || []).map(w => `<span class="wtag">${escapeHtml(w)}</span>`).join('')}</span></div>`
                             : `<button type="button" class="link-btn tbd" data-assign="emblem" data-name="${escapeHtml(name)}">none</button>`}</td></tr>
                     </tbody>
                 </table>
@@ -905,9 +924,13 @@
     }
 
     function renderEmblemPicker(name, a) {
-        const weapons = WEAPON_ORDER.filter(w => EMBLEMS.some(em => (em.weapons || []).includes(w)));
+        // Emblems this plan allows. DLC Emblems drop out when their switch is
+        // off, except one that is already assigned — that stays so it can be
+        // cleared (it renders dimmed and says so on the tag's tooltip).
+        const allowed = EMBLEMS.filter(em => emblemEnabled(em.name) || em.name === a.emblem);
+        const weapons = WEAPON_ORDER.filter(w => allowed.some(em => (em.weapons || []).includes(w)));
         if (pickerFilter.weapon && !weapons.includes(pickerFilter.weapon)) pickerFilter.weapon = null;
-        const visible = EMBLEMS.filter(em => !pickerFilter.weapon || (em.weapons || []).includes(pickerFilter.weapon));
+        const visible = allowed.filter(em => !pickerFilter.weapon || (em.weapons || []).includes(pickerFilter.weapon));
         const holders = emblemHolders();
 
         const blocks = visible.map(em => {
@@ -924,10 +947,11 @@
                     return `<span class="holder${onRoster ? ' on-roster' : ''}" title="${escapeHtml(n)}${onRoster ? ' (in your roster)' : ' (marked, not in roster)'}">${avatarHtml(n, 'xs')}${escapeHtml(n)}</span>`;
                 }).join('')}</div>`
                 : '';
-            return `<div class="emblem-option${selected ? ' selected' : ''}">
+            return `<div class="emblem-option${selected ? ' selected' : ''}${em.dlc && !state.dlcEmblemsEnabled ? ' dlc-off' : ''}">
                 <div class="emblem-option-head">
                     <div class="emblem-title">
                         <span class="emblem-name">${escapeHtml(em.name)}</span>
+                        ${em.dlc ? dlcTagHtml() : ''}
                         <span class="emblem-types">${types}</span>
                     </div>
                     ${btn}
@@ -953,7 +977,9 @@
     }
 
     function renderSkillPicker(name, a) {
-        const emblemsWithSkills = [...new Set(INHERITABLE_LIST.map(s => s.emblem))]
+        const emblemsWithSkills = [...new Set(INHERITABLE_LIST
+            .filter(s => emblemEnabled(s.emblem))
+            .map(s => s.emblem))]
             .sort((x, y) => x.localeCompare(y));
         const options = ['<option value="">All Emblems</option>']
             .concat(emblemsWithSkills.map(e => `<option value="${escapeHtml(e)}"${pickerFilter.emblem === e ? ' selected' : ''}>${escapeHtml(e)}</option>`))
@@ -1020,6 +1046,7 @@
         const current = new Set(assigned(name).skills || []);
         const q = pickerFilter.query.trim().toLowerCase();
         const list = INHERITABLE_LIST.filter(s => {
+            if (!emblemEnabled(s.emblem)) return false;
             if (pickerFilter.kind && s.kind !== pickerFilter.kind) return false;
             if (pickerFilter.emblem && s.emblem !== pickerFilter.emblem) return false;
             if (q && !s.name.toLowerCase().includes(q) && !(s.desc || '').toLowerCase().includes(q)) return false;
@@ -1084,7 +1111,7 @@
                 : '<span class="tbd">—</span>';
             return `<tr${rowClass}>
                 <td class="name-col">
-                    <div class="roster-name">${avatarHtml(name, 'sm')}<span class="roster-name-text">${escapeHtml(name)}</span>${badge}</div>
+                    <div class="roster-name">${avatarHtml(name, 'sm')}<span class="roster-name-text">${escapeHtml(name)}</span>${c.dlc ? dlcTagHtml() : ''}${badge}</div>
                     <div class="roster-class">${escapeHtml(classesLine)}</div>
                 </td>
                 <td class="skill-col">${skillLine}</td>
@@ -1176,6 +1203,7 @@
         el.para2.checked = state.paralogue2;
         el.showAll.checked = state.showAll;
         el.dlc.checked = state.dlcEnabled;
+        el.dlcEmblems.checked = state.dlcEmblemsEnabled;
         el.sort.value = state.sort;
 
         const dim = state.showAll; // Show All overrides chapter/paralogue inputs
@@ -1185,6 +1213,14 @@
         if (fields.chapter) fields.chapter.classList.toggle('muted', dim);
         if (fields.para1) fields.para1.classList.toggle('muted', dim);
         if (fields.para2) fields.para2.classList.toggle('muted', dim);
+
+        // The gear is tinted whenever the plan is narrower than "everything",
+        // so a filtered roster is visible without opening the menu.
+        const storyNarrowed = !state.showAll
+            && (state.chapter !== STORY_POINTS[0] || state.paralogue1 || state.paralogue2);
+        const narrowed = storyNarrowed || !state.dlcEnabled || !state.dlcEmblemsEnabled;
+        el.settings.classList.toggle('filtered', narrowed);
+        el.settings.title = narrowed ? 'Availability — narrowed (open to review)' : 'Story progress, paralogues, DLC';
     }
 
     function populateChapters() {
@@ -1247,6 +1283,18 @@
     el.para2.addEventListener('change', () => { state.paralogue2 = el.para2.checked; onTopBarChange(); });
     el.showAll.addEventListener('change', () => { state.showAll = el.showAll.checked; onTopBarChange(); });
     el.dlc.addEventListener('change', () => { state.dlcEnabled = el.dlc.checked; onTopBarChange(); });
+    el.dlcEmblems.addEventListener('change', () => { state.dlcEmblemsEnabled = el.dlcEmblems.checked; onTopBarChange(); });
+
+    el.settings.addEventListener('click', () => {
+        syncControls();
+        if (!el.settingsDialog.open) el.settingsDialog.showModal();
+    });
+    el.settingsClose.addEventListener('click', () => el.settingsDialog.close());
+    el.settingsDone.addEventListener('click', () => el.settingsDialog.close());
+    el.settingsDialog.addEventListener('click', event => {
+        // Click on the backdrop (outside the panel) closes, like the picker.
+        if (event.target === el.settingsDialog) el.settingsDialog.close();
+    });
 
     el.sort.addEventListener('change', () => {
         state.sort = el.sort.value;

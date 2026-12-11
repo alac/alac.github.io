@@ -102,6 +102,13 @@ button.primary:hover { background: linear-gradient(180deg, #96aaff, #6880ee); }
 button.reset { background: transparent; color: var(--muted); }
 button.reset:hover { color: var(--text); background: var(--panel-2); }
 
+/* The availability gear sits at the end of the action row. */
+.actions button.gear { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.gear-icon { font-size: 13px; line-height: 1; }
+/* Tinted when the plan is narrowed (story progress, or DLC switched off), so
+   the top bar shows that the lists are filtered without opening the menu. */
+.actions button.gear.filtered { color: var(--accent); border-color: rgba(123, 147, 255, .55); }
+
 input[type="checkbox"] {
     appearance: none;
     width: 15px;
@@ -638,6 +645,21 @@ input[type="checkbox"]:checked {
     white-space: nowrap;
 }
 
+/* Expansion Pass marker: DLC characters and Emblems. Text, never colour alone. */
+.dlc-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1;
+    color: #d8b6ff;
+    background: rgba(168, 108, 235, .16);
+    border: 1px solid rgba(168, 108, 235, .45);
+    padding: 3px 5px;
+    border-radius: 5px;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
 .checks { display: flex; gap: 16px; margin-top: 6px; font-size: 11.5px; color: var(--muted-2); }
 .checks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .checks label:hover { color: var(--text); }
@@ -748,6 +770,43 @@ dialog.modal::backdrop { background: rgba(4, 6, 10, .72); backdrop-filter: blur(
 
 .picker-hint { color: var(--muted); font-size: 12.5px; margin: 8px 0 10px; }
 .picker-hint b { color: var(--text); font-weight: 650; }
+
+/* ==========================================================================
+   Availability menu (gear in the top bar)
+   ========================================================================== */
+dialog.settings-modal { width: min(460px, 94vw); }
+.settings-modal .modal-body { padding: 14px 20px 20px; }
+.settings-select { gap: 10px; white-space: normal; }
+.settings-select > span:first-child { flex: 0 0 auto; }
+.settings-select select { flex: 1 1 auto; min-width: 0; }
+.settings-rows { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
+.settings-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 9px;
+    row-gap: 2px;
+    align-items: start;
+    margin-top: 12px;
+    cursor: pointer;
+}
+.settings-row input { margin-top: 2px; }
+.settings-name { font-size: 13.5px; color: var(--text); }
+.settings-note { grid-column: 2; font-size: 11.5px; color: var(--muted-2); }
+.settings-label {
+    margin-top: 14px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+}
+.settings-sep { border: 0; border-top: 1px solid var(--line-soft); margin: 16px 0 0; }
+.settings-foot { display: flex; justify-content: flex-end; margin: 18px 0 0; }
+.settings-foot .primary { min-width: 92px; }
+
+/* A DLC Emblem that is switched off, kept in the list only because the
+   character already has it. */
+.emblem-option.dlc-off { opacity: .7; }
 
 /* Chosen inherited skills, pinned above the list so a swap is one tap away. */
 .pinned-card {
@@ -1025,19 +1084,17 @@ dialog.modal::backdrop { background: rgba(4, 6, 10, .72); backdrop-filter: blur(
         flex-wrap: wrap;
     }
     .actions button { white-space: nowrap; }
-    /* Controls become a two-column grid so the checkboxes line up. */
+    /* The gear is an icon on phones; the tooltip and aria-label carry the name. */
+    .gear-label { display: none; }
+    .actions button.gear { padding: 7px 10px; }
+    /* Sort is the only control left in the top bar, so it just shares a line. */
     .picker-controls {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 12px;
-        width: 100%;
+        display: flex;
+        width: auto;
         padding-left: 0;
         border-left: 0;
     }
     .picker-controls > * { min-width: 0; }
-    .picker-controls #chapter-field { grid-column: 1 / -1; }
-    .picker-controls #chapter-field select { flex: 1 1 auto; }
-    .picker-controls > .field:last-child { grid-column: 1 / -1; }
 
     /* A selected picker row is a block now: tint it as a card (growths too)
        with breathing room, instead of a band that hugs the text. */
@@ -1219,6 +1276,7 @@ dialog.modal::backdrop { background: rgba(4, 6, 10, .72); backdrop-filter: blur(
     .row-main .chip { order: 2; }
     .row-main .chip.empty { display: none; }
     .row-main .badge { order: 3; }
+    .row-main .dlc-tag { order: 3; }
     .row-main .counter { order: 4; margin-left: auto; }
     .checks { gap: 16px 26px; }
 

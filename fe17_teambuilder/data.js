@@ -3886,6 +3886,7 @@ window.FE_DATA = {
   "emblems": [
     {
       "name": "Marth",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -4074,6 +4075,7 @@ window.FE_DATA = {
     },
     {
       "name": "Celica",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -4262,6 +4264,7 @@ window.FE_DATA = {
     },
     {
       "name": "Sigurd",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -4450,6 +4453,7 @@ window.FE_DATA = {
     },
     {
       "name": "Leif",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -4659,6 +4663,7 @@ window.FE_DATA = {
     },
     {
       "name": "Roy",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -4847,6 +4852,7 @@ window.FE_DATA = {
     },
     {
       "name": "Lyn",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -5027,6 +5033,7 @@ window.FE_DATA = {
     },
     {
       "name": "Ike",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -5215,6 +5222,7 @@ window.FE_DATA = {
     },
     {
       "name": "Micaiah",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -5398,6 +5406,7 @@ window.FE_DATA = {
     },
     {
       "name": "Lucina",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -5577,6 +5586,7 @@ window.FE_DATA = {
     },
     {
       "name": "Corrin",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -5756,6 +5766,7 @@ window.FE_DATA = {
     },
     {
       "name": "Eirika",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -5998,6 +6009,7 @@ window.FE_DATA = {
     },
     {
       "name": "Byleth",
+      "dlc": false,
       "skills": [
         {
           "bond": 1,
@@ -6267,6 +6279,7 @@ window.FE_DATA = {
     },
     {
       "name": "Tiki",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,
@@ -6515,6 +6528,7 @@ window.FE_DATA = {
     },
     {
       "name": "Hector",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,
@@ -6703,6 +6717,7 @@ window.FE_DATA = {
     },
     {
       "name": "Soren",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,
@@ -6904,6 +6919,7 @@ window.FE_DATA = {
     },
     {
       "name": "Camilla",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,
@@ -7098,6 +7114,7 @@ window.FE_DATA = {
     },
     {
       "name": "Chrom",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,
@@ -7293,6 +7310,7 @@ window.FE_DATA = {
     },
     {
       "name": "Veronica",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,
@@ -7481,6 +7499,7 @@ window.FE_DATA = {
     },
     {
       "name": "Edelgard",
+      "dlc": true,
       "skills": [
         {
           "bond": 1,

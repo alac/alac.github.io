@@ -14,22 +14,6 @@
                 <span class="brand-text">Engage Roster</span>
             </div>
             <div class="picker-controls">
-                <label class="field" id="chapter-field">
-                    <span>Story progress</span>
-                    <select id="chapter"></select>
-                </label>
-                <label class="field check" id="para1-field">
-                    <input type="checkbox" id="para1"> <span>Paralogue 1</span>
-                </label>
-                <label class="field check" id="para2-field">
-                    <input type="checkbox" id="para2"> <span>Paralogue 2</span>
-                </label>
-                <label class="field check">
-                    <input type="checkbox" id="showAll"> <span>Show All</span>
-                </label>
-                <label class="field check">
-                    <input type="checkbox" id="dlc"> <span>Enable DLC</span>
-                </label>
                 <label class="field">
                     <span>Sort by</span>
                     <select id="sort">
@@ -43,6 +27,9 @@
                 <button type="button" id="add-characters" class="primary" title="Pick characters from a list">Add Characters</button>
                 <button type="button" id="mode" title="Plan the roster by support coverage"><span class="label-wide">Add Characters By Support</span><span class="label-narrow">Add By Support</span></button>
                 <button type="button" id="reset" class="reset">Reset</button>
+                <button type="button" id="settings" class="gear" aria-haspopup="dialog" aria-label="Availability" title="Story progress, paralogues, DLC">
+                    <span class="gear-icon" aria-hidden="true">⚙</span><span class="gear-label">Availability</span>
+                </button>
             </div>
         </div>
     </header>
@@ -66,6 +53,47 @@
             </section>
         </div>
     </main>
+
+    <!-- Availability menu: what the plan assumes (story progress, DLC) -->
+    <dialog id="settings-dialog" class="modal settings-modal" aria-labelledby="settings-title">
+        <div class="modal-head">
+            <h2 id="settings-title">Availability</h2>
+            <button type="button" class="modal-close" id="settings-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+            <p class="picker-hint">What this plan assumes. Changes apply immediately.</p>
+            <label class="field settings-select" id="chapter-field">
+                <span>Story progress</span>
+                <select id="chapter"></select>
+            </label>
+            <div class="settings-rows">
+                <label class="field check" id="para1-field">
+                    <input type="checkbox" id="para1"> <span>Paralogue 1</span>
+                </label>
+                <label class="field check" id="para2-field">
+                    <input type="checkbox" id="para2"> <span>Paralogue 2</span>
+                </label>
+            </div>
+            <label class="settings-row">
+                <input type="checkbox" id="showAll">
+                <span class="settings-name">Show All</span>
+                <span class="settings-note">Ignore story progress and paralogues: every story character is available.</span>
+            </label>
+            <hr class="settings-sep">
+            <div class="settings-label">DLC</div>
+            <label class="settings-row">
+                <input type="checkbox" id="dlc">
+                <span class="settings-name">Characters</span>
+                <span class="settings-note">Nel, Rafal, Zelestia, Gregory, Madeline</span>
+            </label>
+            <label class="settings-row">
+                <input type="checkbox" id="dlc-emblem">
+                <span class="settings-name">Emblems</span>
+                <span class="settings-note">Tiki, Hector, Soren, Camilla, Chrom, Veronica, Edelgard</span>
+            </label>
+            <p class="settings-foot"><button type="button" id="settings-done" class="primary">Done</button></p>
+        </div>
+    </dialog>
 
     <!-- Class / Emblem / skill picker dialog -->
     <dialog id="picker-dialog" class="modal picker-modal" aria-labelledby="picker-dialog-title">
